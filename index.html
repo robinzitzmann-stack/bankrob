@@ -2,132 +2,257 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BANKROB – Multiplayer</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BANKROB</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+  <style>
+    * { box-sizing: border-box; }
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #0b1120;
-            color: white;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #101114;
+      color: #f5f5f5;
+      font-family: Arial, sans-serif;
+    }
 
-        .container {
-            width: 100%;
-            max-width: 420px;
-            background: #151f32;
-            border: 1px solid #293852;
-            border-radius: 18px;
-            padding: 35px;
-            text-align: center;
-            box-shadow: 0 15px 50px #0005;
-        }
+    .container {
+      width: 90%;
+      max-width: 420px;
+      padding: 38px 30px;
+      background: #1b1c21;
+      border: 1px solid #393a40;
+      border-radius: 18px;
+      text-align: center;
+      box-shadow: 0 15px 50px #0008;
+    }
 
-        .logo {
-            font-size: 38px;
-            font-weight: bold;
-            letter-spacing: 3px;
-            color: #d6ae55;
-            margin-bottom: 5px;
-        }
+    h1 {
+      margin: 0;
+      color: #d6ad55;
+      font-size: 42px;
+      letter-spacing: 5px;
+    }
 
-        .subtitle {
-            color: #8795aa;
-            font-size: 12px;
-            letter-spacing: 3px;
-            margin-bottom: 35px;
-        }
+    .subtitle {
+      color: #999;
+      letter-spacing: 4px;
+      font-size: 11px;
+      margin: 10px 0 35px;
+    }
 
-        h2 {
-            margin-bottom: 12px;
-        }
+    input {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      margin: 13px 0;
+      background: #111216;
+      color: white;
+      border: 1px solid #444;
+      border-radius: 8px;
+      font-size: 15px;
+    }
 
-        .description {
-            color: #9eabc0;
-            font-size: 14px;
-            line-height: 1.6;
-            margin-bottom: 25px;
-        }
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 15px;
+      border: none;
+      border-radius: 8px;
+      background: #d6ad55;
+      color: #171717;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
 
-        input {
-            width: 100%;
-            padding: 15px;
-            margin-bottom: 14px;
-            border: 1px solid #35445c;
-            border-radius: 9px;
-            background: #0d1728;
-            color: white;
-            font-size: 15px;
-            outline: none;
-        }
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
 
-        input:focus {
-            border-color: #d6ae55;
-        }
+    #message {
+      min-height: 22px;
+      margin-top: 18px;
+      font-size: 13px;
+      color: #e6b6b6;
+    }
 
-        button {
-            width: 100%;
-            padding: 15px;
-            background: #d6ae55;
-            color: #111827;
-            font-size: 15px;
-            font-weight: bold;
-            border: none;
-            border-radius: 9px;
-            cursor: pointer;
-        }
+    #dashboard { display: none; }
 
-        button:hover {
-            background: #edc66e;
-        }
+    .welcome {
+      color: #d6ad55;
+      margin: 25px 0;
+      font-size: 19px;
+    }
 
-        .footer {
-            color: #68778e;
-            font-size: 11px;
-            margin-top: 30px;
-        }
-    </style>
+    .logout {
+      background: #393a40;
+      color: white;
+    }
+  </style>
 </head>
 
 <body>
+  <main class="container">
+    <h1>BANKROB</h1>
+    <div class="subtitle">MULTIPLAYER PLATFORM</div>
 
-    <div class="container">
+    <section id="login">
+      <input id="username" type="text"
+        placeholder="Benutzername" autocomplete="username">
 
-        <div class="logo">BANKROB</div>
-        <div class="subtitle">MULTIPLAYER PLATFORM</div>
+      <input id="code" type="password"
+        placeholder="Persönlicher Zugangscode"
+        autocomplete="current-password">
 
-        <h2>Willkommen</h2>
+      <button id="loginButton" onclick="login()">
+        ANMELDEN
+      </button>
 
-        <p class="description">
-            Melde dich mit deinem persönlichen
-            Zugangscode an und betrete die BANKROB-Plattform.
-        </p>
+      <div id="message"></div>
+    </section>
 
-        <input type="text" placeholder="Spielername">
+    <section id="dashboard">
+      <div class="welcome" id="welcome"></div>
+      <p id="role"></p>
+      <p>Du bist erfolgreich angemeldet.</p>
+      <button class="logout" onclick="logout()">
+        ABMELDEN
+      </button>
+    </section>
+  </main>
 
-        <input type="password" placeholder="Persönlicher Zugangscode">
+  <script type="module">
+    import { createClient }
+      from "https://esm.sh/@supabase/supabase-js@2";
 
-        <button onclick="alert('Das Anmeldesystem wird noch eingerichtet.')">
-            ANMELDEN
-        </button>
+    const SUPABASE_URL =
+      "https://uqhwuyciiiseybwtbrdi.supabase.co";
 
-        <div class="footer">
-            BANKROB © 2026 – VIRTUELLE SPIELPLATTFORM
-        </div>
+    const SUPABASE_KEY =
+      "sb_publishable_fTR3UZGKB0nAfeBvmCQ7MA_En2EntHC";
 
-    </div>
+    const supabase = createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
 
+    const loginSection = document.getElementById("login");
+    const dashboard = document.getElementById("dashboard");
+    const message = document.getElementById("message");
+    const loginButton = document.getElementById("loginButton");
+
+    function showDashboard(username, role) {
+      loginSection.style.display = "none";
+      dashboard.style.display = "block";
+
+      document.getElementById("welcome").textContent =
+        "Willkommen, " + username;
+
+      document.getElementById("role").textContent =
+        "Kontotyp: " + role;
+    }
+
+    async function login() {
+      const username =
+        document.getElementById("username").value.trim();
+
+      const code =
+        document.getElementById("code").value;
+
+      message.style.color = "#e6b6b6";
+      message.textContent = "";
+
+      if (!username || !code) {
+        message.textContent =
+          "Bitte beide Felder ausfüllen.";
+        return;
+      }
+
+      loginButton.disabled = true;
+      loginButton.textContent = "ANMELDUNG LÄUFT ...";
+
+      try {
+        const response = await fetch(
+          SUPABASE_URL + "/functions/v1/bankrob-login",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": SUPABASE_KEY
+            },
+            body: JSON.stringify({
+              username: username,
+              code: code
+            })
+          }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.error || "Anmeldung fehlgeschlagen."
+          );
+        }
+
+        const { error } = await supabase.auth.setSession({
+          access_token: result.session.access_token,
+          refresh_token: result.session.refresh_token
+        });
+
+        if (error) throw error;
+
+        document.getElementById("code").value = "";
+
+        showDashboard(
+          result.player.username,
+          result.player.role
+        );
+
+      } catch (error) {
+        message.textContent =
+          error.message || "Verbindung fehlgeschlagen.";
+      } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = "ANMELDEN";
+      }
+    }
+
+    async function logout() {
+      await supabase.auth.signOut();
+
+      dashboard.style.display = "none";
+      loginSection.style.display = "block";
+      message.textContent = "";
+      document.getElementById("code").value = "";
+    }
+
+    async function checkSession() {
+      const { data } = await supabase.auth.getSession();
+
+      if (data.session) {
+        const { data: player } = await supabase
+          .from("players")
+          .select("username, role")
+          .eq("id", data.session.user.id)
+          .single();
+
+        if (player) {
+          showDashboard(player.username, player.role);
+        }
+      }
+    }
+
+    window.login = login;
+    window.logout = logout;
+
+    checkSession();
+  </script>
 </body>
 </html>
