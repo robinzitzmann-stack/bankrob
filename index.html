@@ -7,9 +7,7 @@
 <title>BANKROB</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -84,18 +82,18 @@ button:hover {
   background: #f2cb6c;
 }
 
-.secondary {
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.secondary, .logout {
   background: #33343c;
   color: white;
 }
 
-.secondary:hover {
+.secondary:hover, .logout:hover {
   background: #454650;
-}
-
-.logout {
-  background: #33343c;
-  color: white;
 }
 
 .hidden {
@@ -106,6 +104,7 @@ button:hover {
   margin-top: 12px;
   color: #e4b84f;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .stats {
@@ -162,17 +161,9 @@ th {
 }
 
 @media(max-width: 600px) {
-  header {
-    padding: 15px;
-  }
-
-  main {
-    margin-top: 15px;
-  }
-
-  .card {
-    padding: 17px;
-  }
+  header { padding: 15px; }
+  main { margin-top: 15px; }
+  .card { padding: 17px; }
 }
 </style>
 </head>
@@ -184,7 +175,10 @@ th {
     <div class="logo">BANKROB</div>
     <div class="subtitle">MULTIPLAYER PLATFORM</div>
   </div>
-  <button id="logoutButton" class="logout hidden">Abmelden</button>
+
+  <button id="logoutButton" class="logout hidden">
+    Abmelden
+  </button>
 </header>
 
 <main>
@@ -194,10 +188,19 @@ th {
     <h2>Anmelden</h2>
 
     <label>Benutzername</label>
-    <input id="loginUsername" placeholder="Benutzername" autocomplete="username">
+    <input
+      id="loginUsername"
+      placeholder="Benutzername"
+      autocomplete="username"
+    >
 
     <label>Persönlicher Zugangscode</label>
-    <input id="loginCode" type="password" placeholder="Zugangscode" autocomplete="current-password">
+    <input
+      id="loginCode"
+      type="password"
+      placeholder="Zugangscode"
+      autocomplete="current-password"
+    >
 
     <button id="loginButton">Anmelden</button>
 
@@ -227,28 +230,45 @@ th {
         </div>
       </div>
 
+      <!-- SPIELER ERSTELLEN -->
       <div class="card" style="margin-top:20px">
         <h2>Neuen Spieler erstellen</h2>
 
         <label>Benutzername</label>
-        <input id="newUsername" placeholder="z. B. Spieler123" maxlength="30">
+        <input
+          id="newUsername"
+          placeholder="z. B. Spieler123"
+          maxlength="30"
+        >
 
         <label>Persönlicher Zugangscode</label>
-        <input id="newCode" type="password" placeholder="Mindestens 6 Zeichen" maxlength="200">
+        <input
+          id="newCode"
+          type="password"
+          placeholder="Mindestens 6 Zeichen"
+          maxlength="200"
+        >
 
-        <button id="createPlayerButton">Spieler erstellen</button>
+        <button id="createPlayerButton">
+          Spieler erstellen
+        </button>
 
         <div id="createMessage" class="message"></div>
+
         <p class="small">
-          Erlaubt sind Buchstaben, Zahlen, Bindestriche und Unterstriche.
-          Der Zugangscode wird nicht in der Spielerliste angezeigt.
+          Erlaubt sind Buchstaben, Zahlen, Bindestriche
+          und Unterstriche. Der Zugangscode wird nicht
+          in der Spielerliste angezeigt.
         </p>
       </div>
 
+      <!-- SPIELERVERWALTUNG -->
       <div class="card">
         <h2>Spielerverwaltung</h2>
 
-        <button id="refreshButton" class="secondary">Aktualisieren</button>
+        <button id="refreshButton" class="secondary">
+          Aktualisieren
+        </button>
 
         <div class="table-wrap">
           <table>
@@ -259,6 +279,7 @@ th {
                 <th>Virtuelles Guthaben</th>
               </tr>
             </thead>
+
             <tbody id="playerTable"></tbody>
           </table>
         </div>
@@ -272,6 +293,7 @@ th {
     <section id="playerSection" class="hidden">
       <div class="card">
         <h2>Mein Konto</h2>
+
         <div class="stat">
           <div class="stat-label">Mein virtuelles Guthaben</div>
           <div class="stat-value" id="ownBalance">0,00</div>
@@ -280,7 +302,6 @@ th {
     </section>
 
   </section>
-
 </main>
 
 <script type="module">
@@ -338,6 +359,7 @@ function showApp() {
   }
 }
 
+// ANMELDUNG
 async function login() {
   const username = $("loginUsername").value.trim();
   const code = $("loginCode").value;
@@ -353,10 +375,14 @@ async function login() {
       }
     );
 
-    if (error || !data?.success) {
+    if (error) {
       throw new Error(
-        data?.error || "Anmeldung fehlgeschlagen."
+        data?.error || error.message || "Anmeldung fehlgeschlagen."
       );
+    }
+
+    if (!data?.success || !data.session) {
+      throw new Error(data?.error || "Anmeldung fehlgeschlagen.");
     }
 
     const { error: sessionError } =
@@ -368,6 +394,7 @@ async function login() {
     if (sessionError) throw sessionError;
 
     currentPlayer = data.player;
+
     $("loginCode").value = "";
     $("loginMessage").textContent = "";
 
@@ -381,74 +408,72 @@ async function login() {
   }
 }
 
+// ADMIN-DASHBOARD
 async function loadAdminDashboard() {
   $("tableMessage").textContent = "Daten werden geladen ...";
 
-  const { data: players, error: playerError } =
-    await supabase
-      .from("players")
-      .select("id, username, role, created_at")
-      .order("created_at", { ascending: true });
+  try {
+    const { data: players, error: playerError } =
+      await supabase
+        .from("players")
+        .select("id, username, role, created_at")
+        .order("created_at", { ascending: true });
 
-  if (playerError) {
+    if (playerError) throw playerError;
+
+    const { data: balances, error: balanceError } =
+      await supabase
+        .from("balances")
+        .select("player_id, balance");
+
+    if (balanceError) throw balanceError;
+
+    const balanceMap = new Map(
+      balances.map(item => [
+        item.player_id,
+        Number(item.balance)
+      ])
+    );
+
+    $("playerCount").textContent = players.length;
+
+    const total = balances.reduce(
+      (sum, item) => sum + Number(item.balance || 0),
+      0
+    );
+
+    $("totalBalance").textContent = money(total);
+
+    const table = $("playerTable");
+    table.replaceChildren();
+
+    players.forEach(player => {
+      const row = document.createElement("tr");
+
+      const nameCell = document.createElement("td");
+      nameCell.textContent = player.username || "Unbekannt";
+
+      const roleCell = document.createElement("td");
+      roleCell.textContent = player.role;
+
+      const balanceCell = document.createElement("td");
+      balanceCell.textContent =
+        money(balanceMap.get(player.id) || 0);
+
+      row.append(nameCell, roleCell, balanceCell);
+      table.appendChild(row);
+    });
+
     $("tableMessage").textContent =
-      "Spieler konnten nicht geladen werden: " +
-      playerError.message;
-    return;
-  }
+      "Spielerliste erfolgreich aktualisiert.";
 
-  const { data: balances, error: balanceError } =
-    await supabase
-      .from("balances")
-      .select("player_id, balance");
-
-  if (balanceError) {
+  } catch (error) {
     $("tableMessage").textContent =
-      "Kontostände konnten nicht geladen werden: " +
-      balanceError.message;
-    return;
+      "Fehler beim Laden: " + error.message;
   }
-
-  const balanceMap = new Map(
-    balances.map(item => [
-      item.player_id,
-      Number(item.balance)
-    ])
-  );
-
-  $("playerCount").textContent = players.length;
-
-  const total = balances.reduce(
-    (sum, item) => sum + Number(item.balance || 0),
-    0
-  );
-
-  $("totalBalance").textContent = money(total);
-
-  const table = $("playerTable");
-  table.replaceChildren();
-
-  players.forEach(player => {
-    const row = document.createElement("tr");
-
-    const nameCell = document.createElement("td");
-    nameCell.textContent = player.username || "Unbekannt";
-
-    const roleCell = document.createElement("td");
-    roleCell.textContent = player.role;
-
-    const balanceCell = document.createElement("td");
-    balanceCell.textContent =
-      money(balanceMap.get(player.id) || 0);
-
-    row.append(nameCell, roleCell, balanceCell);
-    table.appendChild(row);
-  });
-
-  $("tableMessage").textContent =
-    "Spielerliste erfolgreich aktualisiert.";
 }
 
+// EIGENES KONTO
 async function loadOwnBalance() {
   const { data, error } = await supabase
     .from("balances")
@@ -464,6 +489,7 @@ async function loadOwnBalance() {
   $("ownBalance").textContent = money(data.balance);
 }
 
+// NEUEN SPIELER ERSTELLEN
 async function createPlayer() {
   const username = $("newUsername").value.trim();
   const code = $("newCode").value;
@@ -476,6 +502,12 @@ async function createPlayer() {
     return;
   }
 
+  if (username.length < 3 || code.length < 6) {
+    $("createMessage").textContent =
+      "Benutzername mindestens 3 und Zugangscode mindestens 6 Zeichen.";
+    return;
+  }
+
   $("createPlayerButton").disabled = true;
   $("createMessage").textContent =
     "Spieler wird erstellt ...";
@@ -485,13 +517,20 @@ async function createPlayer() {
       "bankrob-create-player",
       {
         body: {
-          username,
-          code
+          username: username,
+          code: code
         }
       }
     );
 
-    if (error || !data?.success) {
+    if (error) {
+      throw new Error(
+        data?.error || error.message ||
+        "Fehler beim Aufrufen der Spielerfunktion."
+      );
+    }
+
+    if (!data?.success) {
       throw new Error(
         data?.error || "Spieler konnte nicht erstellt werden."
       );
@@ -508,12 +547,13 @@ async function createPlayer() {
 
   } catch (error) {
     $("createMessage").textContent =
-      error.message || "Ein Fehler ist aufgetreten.";
+      "Fehler: " + (error.message || "Unbekannter Fehler");
   } finally {
     $("createPlayerButton").disabled = false;
   }
 }
 
+// SITZUNG WIEDERHERSTELLEN
 async function checkSession() {
   const { data } = await supabase.auth.getSession();
 
@@ -547,12 +587,14 @@ async function checkSession() {
   showApp();
 }
 
+// ABMELDEN
 async function logout() {
   await supabase.auth.signOut();
   currentPlayer = null;
   showLogin();
 }
 
+// BUTTONS
 $("loginButton").addEventListener("click", login);
 
 $("loginCode").addEventListener("keydown", event => {
@@ -574,6 +616,7 @@ $("logoutButton").addEventListener(
   logout
 );
 
+// START
 checkSession();
 
 </script>
