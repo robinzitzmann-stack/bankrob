@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BANKROB – Multiplayer</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b1120;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            background: #151f32;
+            border: 1px solid #293852;
+            border-radius: 18px;
+            padding: 35px;
+            text-align: center;
+            box-shadow: 0 15px 50px #0005;
+        }
+
+        .logo {
+            font-size: 38px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            color: #d6ae55;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #8795aa;
+            font-size: 12px;
+            letter-spacing: 3px;
+            margin-bottom: 35px;
+        }
+
+        h2 {
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: #9eabc0;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 14px;
+            border: 1px solid #35445c;
+            border-radius: 9px;
+            background: #0d1728;
+            color: white;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #d6ae55;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #d6ae55;
+            color: #111827;
+            font-size: 15px;
+            font-weight: bold;
+            border: none;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #edc66e;
+        }
+
+        .footer {
+            color: #68778e;
+            font-size: 11px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="logo">BANKROB</div>
+        <div class="subtitle">MULTIPLAYER PLATFORM</div>
+
+        <h2>Willkommen</h2>
+
+        <p class="description">
+            Melde dich mit deinem persönlichen
+            Zugangscode an und betrete die BANKROB-Plattform.
+        </p>
+
+        <input type="text" placeholder="Spielername">
+
+        <input type="password" placeholder="Persönlicher Zugangscode">
+
+        <button onclick="alert('Das Anmeldesystem wird noch eingerichtet.')">
+            ANMELDEN
+        </button>
+
+        <div class="footer">
+            BANKROB © 2026 – VIRTUELLE SPIELPLATTFORM
+        </div>
+
+    </div>
+
+</body>
+</html>
