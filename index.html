@@ -2,257 +2,475 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BANKROB</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BANKROB</title>
 
-  <style>
-    * { box-sizing: border-box; }
+<style>
+* { box-sizing: border-box; }
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #101114;
-      color: #f5f5f5;
-      font-family: Arial, sans-serif;
-    }
+body {
+  margin: 0;
+  background: #101114;
+  color: #eee;
+  font-family: Arial, sans-serif;
+}
 
-    .container {
-      width: 90%;
-      max-width: 420px;
-      padding: 38px 30px;
-      background: #1b1c21;
-      border: 1px solid #393a40;
-      border-radius: 18px;
-      text-align: center;
-      box-shadow: 0 15px 50px #0008;
-    }
+header {
+  background: #1b1c21;
+  border-bottom: 1px solid #393a40;
+  padding: 22px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
 
-    h1 {
-      margin: 0;
-      color: #d6ad55;
-      font-size: 42px;
-      letter-spacing: 5px;
-    }
+.logo {
+  color: #d6ad55;
+  font-size: 27px;
+  font-weight: bold;
+  letter-spacing: 4px;
+}
 
-    .subtitle {
-      color: #999;
-      letter-spacing: 4px;
-      font-size: 11px;
-      margin: 10px 0 35px;
-    }
+button {
+  background: #d6ad55;
+  color: #171717;
+  border: none;
+  border-radius: 7px;
+  padding: 12px 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
 
-    input {
-      display: block;
-      width: 100%;
-      padding: 15px;
-      margin: 13px 0;
-      background: #111216;
-      color: white;
-      border: 1px solid #444;
-      border-radius: 8px;
-      font-size: 15px;
-    }
+button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
 
-    button {
-      width: 100%;
-      padding: 15px;
-      margin-top: 15px;
-      border: none;
-      border-radius: 8px;
-      background: #d6ad55;
-      color: #171717;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+.logout {
+  background: #393a40;
+  color: white;
+}
 
-    button:disabled {
-      opacity: .6;
-      cursor: wait;
-    }
+main {
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
 
-    #message {
-      min-height: 22px;
-      margin-top: 18px;
-      font-size: 13px;
-      color: #e6b6b6;
-    }
+h2 {
+  color: #d6ad55;
+}
 
-    #dashboard { display: none; }
+.login-card, .panel, .stat {
+  background: #1b1c21;
+  border: 1px solid #393a40;
+  border-radius: 12px;
+  padding: 25px;
+}
 
-    .welcome {
-      color: #d6ad55;
-      margin: 25px 0;
-      font-size: 19px;
-    }
+.login-card {
+  max-width: 420px;
+  margin: 100px auto;
+  text-align: center;
+}
 
-    .logout {
-      background: #393a40;
-      color: white;
-    }
-  </style>
+input {
+  width: 100%;
+  padding: 14px;
+  margin: 10px 0;
+  background: #111216;
+  color: white;
+  border: 1px solid #444;
+  border-radius: 7px;
+}
+
+.login-card button {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.subtitle {
+  color: #999;
+  letter-spacing: 3px;
+  font-size: 11px;
+  margin: 10px 0 30px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px;
+  margin: 25px 0;
+}
+
+.stat-label {
+  color: #999;
+  font-size: 13px;
+}
+
+.stat-value {
+  color: #d6ad55;
+  font-size: 28px;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+th, td {
+  padding: 14px 10px;
+  border-bottom: 1px solid #393a40;
+  text-align: left;
+}
+
+th {
+  color: #d6ad55;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+#message {
+  color: #e6b6b6;
+  margin-top: 15px;
+  font-size: 13px;
+}
+
+#app {
+  display: none;
+}
+
+#playerView {
+  display: none;
+}
+
+.role {
+  color: #d6ad55;
+}
+
+@media(max-width: 600px) {
+  header { padding: 18px; }
+  .logo { font-size: 22px; }
+  th, td { font-size: 13px; }
+}
+</style>
 </head>
 
 <body>
-  <main class="container">
-    <h1>BANKROB</h1>
-    <div class="subtitle">MULTIPLAYER PLATFORM</div>
 
-    <section id="login">
-      <input id="username" type="text"
-        placeholder="Benutzername" autocomplete="username">
+<header>
+  <div class="logo">BANKROB</div>
+  <button class="logout" id="logoutButton" style="display:none"
+    onclick="logout()">ABMELDEN</button>
+</header>
 
-      <input id="code" type="password"
-        placeholder="Persönlicher Zugangscode"
-        autocomplete="current-password">
+<section id="login" class="login-card">
+  <h1 class="logo">BANKROB</h1>
+  <div class="subtitle">MULTIPLAYER PLATFORM</div>
 
-      <button id="loginButton" onclick="login()">
-        ANMELDEN
+  <input id="username" placeholder="Benutzername"
+    autocomplete="username">
+
+  <input id="code" type="password"
+    placeholder="Persönlicher Zugangscode"
+    autocomplete="current-password">
+
+  <button id="loginButton" onclick="login()">ANMELDEN</button>
+  <div id="message"></div>
+</section>
+
+<main id="app">
+  <h2 id="welcome">Willkommen</h2>
+  <p class="role" id="role"></p>
+
+  <section id="adminView" style="display:none">
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Registrierte Spieler</div>
+        <div class="stat-value" id="playerCount">–</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">Gesamtes virtuelles Guthaben</div>
+        <div class="stat-value" id="totalBalance">–</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Spielerverwaltung</h2>
+      <p>Übersicht aller registrierten Spieler und ihrer virtuellen Kontostände.</p>
+
+      <button onclick="loadAdminData()" id="refreshButton">
+        DATEN AKTUALISIEREN
       </button>
 
-      <div id="message"></div>
-    </section>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Benutzername</th>
+              <th>Rolle</th>
+              <th>Virtuelles Guthaben</th>
+            </tr>
+          </thead>
+          <tbody id="playersTable"></tbody>
+        </table>
+      </div>
 
-    <section id="dashboard">
-      <div class="welcome" id="welcome"></div>
-      <p id="role"></p>
-      <p>Du bist erfolgreich angemeldet.</p>
-      <button class="logout" onclick="logout()">
-        ABMELDEN
-      </button>
-    </section>
-  </main>
+      <div id="adminMessage"></div>
+    </div>
+  </section>
 
-  <script type="module">
-    import { createClient }
-      from "https://esm.sh/@supabase/supabase-js@2";
+  <section id="playerView">
+    <div class="panel">
+      <h2>Mein Konto</h2>
+      <p>Dein virtuelles Guthaben:</p>
+      <div class="stat-value" id="myBalance">–</div>
+    </div>
+  </section>
+</main>
 
-    const SUPABASE_URL =
-      "https://uqhwuyciiiseybwtbrdi.supabase.co";
+<script type="module">
+import { createClient }
+  from "https://esm.sh/@supabase/supabase-js@2";
 
-    const SUPABASE_KEY =
-      "sb_publishable_fTR3UZGKB0nAfeBvmCQ7MA_En2EntHC";
+const SUPABASE_URL =
+  "https://uqhwuyciiiseybwtbrdi.supabase.co";
 
-    const supabase = createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
+const SUPABASE_KEY =
+  "sb_publishable_fTR3UZGKB0nAfeBvmCQ7MA_En2EntHC";
+
+const supabase = createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let currentPlayer = null;
+
+const loginSection = document.getElementById("login");
+const app = document.getElementById("app");
+const message = document.getElementById("message");
+
+function showApp(player) {
+  currentPlayer = player;
+
+  loginSection.style.display = "none";
+  app.style.display = "block";
+  document.getElementById("logoutButton").style.display = "block";
+
+  document.getElementById("welcome").textContent =
+    "Willkommen, " + player.username;
+
+  document.getElementById("role").textContent =
+    "Kontotyp: " + player.role;
+
+  if (player.role === "admin") {
+    document.getElementById("adminView").style.display = "block";
+    document.getElementById("playerView").style.display = "none";
+    loadAdminData();
+  } else {
+    document.getElementById("adminView").style.display = "none";
+    document.getElementById("playerView").style.display = "block";
+    loadPlayerBalance();
+  }
+}
+
+async function login() {
+  const username =
+    document.getElementById("username").value.trim();
+
+  const code =
+    document.getElementById("code").value;
+
+  if (!username || !code) {
+    message.textContent = "Bitte beide Felder ausfüllen.";
+    return;
+  }
+
+  const button = document.getElementById("loginButton");
+  button.disabled = true;
+  button.textContent = "ANMELDUNG LÄUFT ...";
+  message.textContent = "";
+
+  try {
+    const response = await fetch(
+      SUPABASE_URL + "/functions/v1/bankrob-login",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY
+        },
+        body: JSON.stringify({ username, code })
+      }
     );
 
-    const loginSection = document.getElementById("login");
-    const dashboard = document.getElementById("dashboard");
-    const message = document.getElementById("message");
-    const loginButton = document.getElementById("loginButton");
+    const result = await response.json();
 
-    function showDashboard(username, role) {
-      loginSection.style.display = "none";
-      dashboard.style.display = "block";
-
-      document.getElementById("welcome").textContent =
-        "Willkommen, " + username;
-
-      document.getElementById("role").textContent =
-        "Kontotyp: " + role;
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Anmeldung fehlgeschlagen.");
     }
 
-    async function login() {
-      const username =
-        document.getElementById("username").value.trim();
+    const { error } = await supabase.auth.setSession({
+      access_token: result.session.access_token,
+      refresh_token: result.session.refresh_token
+    });
 
-      const code =
-        document.getElementById("code").value;
+    if (error) throw error;
 
-      message.style.color = "#e6b6b6";
-      message.textContent = "";
+    document.getElementById("code").value = "";
+    showApp(result.player);
 
-      if (!username || !code) {
-        message.textContent =
-          "Bitte beide Felder ausfüllen.";
-        return;
-      }
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "ANMELDEN";
+  }
+}
 
-      loginButton.disabled = true;
-      loginButton.textContent = "ANMELDUNG LÄUFT ...";
+async function loadAdminData() {
+  const output = document.getElementById("adminMessage");
+  const button = document.getElementById("refreshButton");
 
-      try {
-        const response = await fetch(
-          SUPABASE_URL + "/functions/v1/bankrob-login",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "apikey": SUPABASE_KEY
-            },
-            body: JSON.stringify({
-              username: username,
-              code: code
-            })
-          }
-        );
+  output.textContent = "Daten werden geladen ...";
+  button.disabled = true;
 
-        const result = await response.json();
+  try {
+    const { data: players, error: playerError } =
+      await supabase
+        .from("players")
+        .select("id, username, role, created_at")
+        .order("created_at", { ascending: false });
 
-        if (!response.ok || !result.success) {
-          throw new Error(
-            result.error || "Anmeldung fehlgeschlagen."
-          );
-        }
+    if (playerError) throw playerError;
 
-        const { error } = await supabase.auth.setSession({
-          access_token: result.session.access_token,
-          refresh_token: result.session.refresh_token
-        });
+    const { data: balances, error: balanceError } =
+      await supabase
+        .from("balances")
+        .select("player_id, balance");
 
-        if (error) throw error;
+    if (balanceError) throw balanceError;
 
-        document.getElementById("code").value = "";
+    const balanceMap = new Map(
+      balances.map(item => [
+        item.player_id,
+        Number(item.balance)
+      ])
+    );
 
-        showDashboard(
-          result.player.username,
-          result.player.role
-        );
+    const total = balances.reduce(
+      (sum, item) => sum + Number(item.balance),
+      0
+    );
 
-      } catch (error) {
-        message.textContent =
-          error.message || "Verbindung fehlgeschlagen.";
-      } finally {
-        loginButton.disabled = false;
-        loginButton.textContent = "ANMELDEN";
-      }
-    }
+    document.getElementById("playerCount").textContent =
+      players.length;
 
-    async function logout() {
-      await supabase.auth.signOut();
+    document.getElementById("totalBalance").textContent =
+      total.toLocaleString("de-DE", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + " Punkte";
 
-      dashboard.style.display = "none";
-      loginSection.style.display = "block";
-      message.textContent = "";
-      document.getElementById("code").value = "";
-    }
+    const tbody = document.getElementById("playersTable");
+    tbody.replaceChildren();
 
-    async function checkSession() {
-      const { data } = await supabase.auth.getSession();
+    players.forEach(player => {
+      const row = document.createElement("tr");
 
-      if (data.session) {
-        const { data: player } = await supabase
-          .from("players")
-          .select("username, role")
-          .eq("id", data.session.user.id)
-          .single();
+      const nameCell = document.createElement("td");
+      nameCell.textContent = player.username || "Unbekannt";
 
-        if (player) {
-          showDashboard(player.username, player.role);
-        }
-      }
-    }
+      const roleCell = document.createElement("td");
+      roleCell.textContent = player.role;
 
-    window.login = login;
-    window.logout = logout;
+      const balanceCell = document.createElement("td");
+      balanceCell.textContent =
+        (balanceMap.get(player.id) ?? 0).toLocaleString("de-DE", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }) + " Punkte";
 
-    checkSession();
-  </script>
+      row.append(nameCell, roleCell, balanceCell);
+      tbody.appendChild(row);
+    });
+
+    output.textContent = "Daten erfolgreich geladen.";
+
+  } catch (error) {
+    output.textContent =
+      "Fehler beim Laden: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function loadPlayerBalance() {
+  const { data: userData } = await supabase.auth.getUser();
+
+  if (!userData.user) return;
+
+  const { data, error } = await supabase
+    .from("balances")
+    .select("balance")
+    .eq("player_id", userData.user.id)
+    .single();
+
+  if (error) {
+    document.getElementById("myBalance").textContent =
+      "Nicht verfügbar";
+    return;
+  }
+
+  document.getElementById("myBalance").textContent =
+    Number(data.balance).toLocaleString("de-DE", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) + " Punkte";
+}
+
+async function logout() {
+  await supabase.auth.signOut();
+  currentPlayer = null;
+
+  app.style.display = "none";
+  loginSection.style.display = "block";
+  document.getElementById("logoutButton").style.display = "none";
+  document.getElementById("adminView").style.display = "none";
+  document.getElementById("playerView").style.display = "none";
+  document.getElementById("code").value = "";
+  message.textContent = "";
+}
+
+async function checkSession() {
+  const { data } = await supabase.auth.getSession();
+
+  if (!data.session) return;
+
+  const { data: player, error } = await supabase
+    .from("players")
+    .select("username, role")
+    .eq("id", data.session.user.id)
+    .single();
+
+  if (!error && player) {
+    showApp(player);
+  }
+}
+
+window.login = login;
+window.logout = logout;
+window.loadAdminData = loadAdminData;
+
+checkSession();
+</script>
+
 </body>
 </html>
